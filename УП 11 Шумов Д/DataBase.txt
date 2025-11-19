@@ -1,0 +1,219 @@
+-- Полностью пересоздаем базу данных
+DROP DATABASE IF EXISTS MonitoringSystem;
+CREATE DATABASE MonitoringSystem;
+USE MonitoringSystem;
+
+-- 1. Таблица Факультетов
+CREATE TABLE Faculty (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    faculty_name VARCHAR(100) NOT NULL UNIQUE,
+    dean_name VARCHAR(100)
+);
+
+-- 2. Таблица Кафедр
+CREATE TABLE Department (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL,
+    faculty_id INT,
+    FOREIGN KEY (faculty_id) REFERENCES Faculty(id)
+);
+
+-- 3. Таблица Типов научных направлений
+CREATE TABLE DirectionType (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    type_name VARCHAR(50) NOT NULL UNIQUE,
+    description TEXT
+);
+
+-- 4. Таблица Статусов студентов
+CREATE TABLE StudentStatus (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    status_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- 5. Таблица Курсов
+CREATE TABLE Course (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    course_number INT NOT NULL UNIQUE
+);
+
+-- 6. Таблица Групп
+CREATE TABLE StudentGroup (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    group_name VARCHAR(10) NOT NULL UNIQUE
+);
+
+-- 7. Таблица Научных направлений
+CREATE TABLE ResearchDirection (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    direction_name VARCHAR(100) NOT NULL UNIQUE,
+    department_id INT,
+    direction_type_id INT,
+    FOREIGN KEY (department_id) REFERENCES Department(id),
+    FOREIGN KEY (direction_type_id) REFERENCES DirectionType(id)
+);
+
+-- 8. Таблица Преподавателей
+CREATE TABLE Professor (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    academic_degree VARCHAR(50),
+    position VARCHAR(100),
+    email VARCHAR(100),
+    phone VARCHAR(20),
+    department_id INT,
+    FOREIGN KEY (department_id) REFERENCES Department(id)
+);
+
+-- 9. Таблица Студентов
+CREATE TABLE Student (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    research_direction_id INT,
+    status_id INT,
+    course_id INT,
+    group_id INT,
+    FOREIGN KEY (research_direction_id) REFERENCES ResearchDirection(id),
+    FOREIGN KEY (status_id) REFERENCES StudentStatus(id),
+    FOREIGN KEY (course_id) REFERENCES Course(id),
+    FOREIGN KEY (group_id) REFERENCES StudentGroup(id)
+);
+
+-- 10. Таблица связи Преподаватель-Направление
+CREATE TABLE Professor_Direction (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    professor_id INT,
+    direction_id INT,
+    role_in_direction VARCHAR(50) NOT NULL,
+    FOREIGN KEY (professor_id) REFERENCES Professor(id),
+    FOREIGN KEY (direction_id) REFERENCES ResearchDirection(id),
+    UNIQUE KEY unique_professor_direction (professor_id, direction_id)
+);
+
+-- ЗАПОЛНЕНИЕ ДАННЫХ --
+
+-- Факультеты (10 записей)
+INSERT INTO Faculty (faculty_name, dean_name) VALUES
+('Факультет Информационных Технологий', 'Иванов Петр Сергеевич'),
+('Физический факультет', 'Сидорова Мария Владимировна'),
+('Факультет Математики', 'Кузнецов Андрей Дмитриевич'),
+('Химический факультет', 'Петрова Елена Александровна'),
+('Биологический факультет', 'Васильев Дмитрий Игоревич'),
+('Филологический факультет', 'Николаева Светлана Олеговна'),
+('Исторический факультет', 'Морозов Алексей Викторович'),
+('Экономический факультет', 'Орлова Татьяна Михайловна'),
+('Юридический факультет', 'Лебедев Сергей Иванович'),
+('Психологический факультет', 'Соколова Анна Дмитриевна');
+
+-- Кафедры (10 записей)
+INSERT INTO Department (department_name, faculty_id) VALUES
+('Кафедра Программирования', 1),
+('Кафедра Искусственного Интеллекта', 1),
+('Кафедра Квантовой Физики', 2),
+('Кафедра Теоретической Физики', 2),
+('Кафедра Высшей Математики', 3),
+('Кафедра Прикладной Математики', 3),
+('Кафедра Органической Химии', 4),
+('Кафедра Биохимии', 5),
+('Кафедра Русского Языка', 6),
+('Кафедра Мировой Экономики', 8);
+
+-- Типы направлений (10 записей)
+INSERT INTO DirectionType (type_name, description) VALUES
+('Фундаментальное', 'Теоретические исследования и научные открытия'),
+('Прикладное', 'Практическое применение научных знаний'),
+('Междисциплинарное', 'Исследования на стыке нескольких научных областей'),
+('Экспериментальное', 'Научные эксперименты и лабораторные исследования'),
+('Инновационное', 'Разработка новых технологий и решений'),
+('Теоретическое', 'Математические модели и теоретические выкладки'),
+('Социально-гуманитарное', 'Исследования в области общества и культуры'),
+('Техническое', 'Разработка технических систем и устройств'),
+('Естественнонаучное', 'Исследования природы и естественных процессов'),
+('Образовательное', 'Разработка методик и технологий обучения');
+
+-- Статусы студентов (10 записей)
+INSERT INTO StudentStatus (status_name) VALUES
+('Активный'),
+('Завершил'),
+('Приостановил'),
+('В поиске'),
+('На стажировке'),
+('В академическом отпуске'),
+('Перевелся'),
+('Отчислен'),
+('Выпустился'),
+('В процессе выбора');
+
+-- Курсы (10 записей)
+INSERT INTO Course (course_number) VALUES
+(1), (2), (3), (4), (5), (6), (7), (8), (9), (10);
+
+-- Группы (10 записей)
+INSERT INTO StudentGroup (group_name) VALUES
+('ИТ-101'), ('ИТ-102'), ('ФИ-201'), ('ФИ-202'), 
+('МАТ-301'), ('МАТ-302'), ('ФИЗ-401'), ('ФИЗ-402'),
+('ХИМ-501'), ('БИО-601');
+
+-- Научные направления (10 записей)
+INSERT INTO ResearchDirection (direction_name, department_id, direction_type_id) VALUES
+('Искусственный интеллект и машинное обучение', 2, 2),
+('Квантовые вычисления и информатика', 3, 1),
+('Биоинформатика и генная инженерия', 8, 3),
+('Кибербезопасность и криптография', 1, 2),
+('Робототехника и автоматизация', 1, 8),
+('Большие данные и аналитика', 2, 2),
+('Нанотехнологии и материаловедение', 4, 4),
+('Экология и устойчивое развитие', 8, 9),
+('Когнитивные науки и нейробиология', 8, 3),
+('Веб-технологии и распределенные системы', 1, 2);
+
+-- Преподаватели (10 записей)
+INSERT INTO Professor (full_name, academic_degree, position, email, phone, department_id) VALUES
+('Смирнов Алексей Викторович', 'д.т.н.', 'Профессор', 'smirnov@university.ru', '+7-900-111-2233', 1),
+('Ковалева Ольга Игоревна', 'к.т.н.', 'Доцент', 'kovaleva@university.ru', '+7-900-222-3344', 2),
+('Никитин Дмитрий Сергеевич', 'д.ф.-м.н.', 'Профессор', 'nikitin@university.ru', '+7-900-333-4455', 3),
+('Зайцева Марина Петровна', 'к.ф.-м.н.', 'Доцент', 'zaytseva@university.ru', '+7-900-444-5566', 4),
+('Фролов Иван Александрович', 'д.х.н.', 'Профессор', 'frolov@university.ru', '+7-900-555-6677', 7),
+('Белова Анна Дмитриевна', 'к.б.н.', 'Старший преподаватель', 'belova@university.ru', '+7-900-666-7788', 8),
+('Громов Павел Олегович', 'к.т.н.', 'Доцент', 'gromov@university.ru', '+7-900-777-8899', 1),
+('Орлова Екатерина Викторовна', 'д.т.н.', 'Заведующий кафедрой', 'orlova@university.ru', '+7-900-888-9900', 2),
+('Волков Михаил Сергеевич', 'к.п.н.', 'Доцент', 'volkov@university.ru', '+7-900-999-0011', 9),
+('Романова Людмила Ивановна', 'д.э.н.', 'Профессор', 'romanova@university.ru', '+7-900-000-1122', 10);
+
+-- Студенты (10 записей)
+INSERT INTO Student (full_name, research_direction_id, status_id, course_id, group_id) VALUES
+('Иванов Александр Сергеевич', 1, 1, 1, 1),
+('Петрова Мария Дмитриевна', 2, 1, 2, 2),
+('Сидоров Алексей Владимирович', 3, 1, 3, 3),
+('Кузнецова Екатерина Андреевна', 4, 1, 4, 4),
+('Васильев Дмитрий Игоревич', 5, 5, 5, 5),
+('Николаева Ольга Сергеевна', 6, 2, 6, 6),
+('Морозов Иван Петрович', 7, 3, 7, 7),
+('Орлова Анна Васильевна', 8, 4, 8, 8),
+('Лебедев Максим Александрович', 9, 1, 9, 9),
+('Соколова Виктория Игоревна', 10, 6, 10, 10);
+
+-- Связь Преподаватель-Направление (10 записей)
+INSERT INTO Professor_Direction (professor_id, direction_id, role_in_direction) VALUES
+(1, 4, 'Заведующий направлением'),
+(2, 1, 'Заведующий направлением'),
+(2, 6, 'Куратор'),
+(3, 2, 'Заведующий направлением'),
+(4, 7, 'Участник'),
+(5, 3, 'Куратор'),
+(6, 3, 'Заведующий направлением'),
+(6, 8, 'Куратор'),
+(7, 5, 'Заведующий направлением'),
+(8, 9, 'Заведующий направлением');
+
+-- ПРОВЕРКА --
+SELECT 'Faculty' as table_name, COUNT(*) as record_count FROM Faculty
+UNION ALL SELECT 'Department', COUNT(*) FROM Department
+UNION ALL SELECT 'DirectionType', COUNT(*) FROM DirectionType
+UNION ALL SELECT 'StudentStatus', COUNT(*) FROM StudentStatus
+UNION ALL SELECT 'Course', COUNT(*) FROM Course
+UNION ALL SELECT 'StudentGroup', COUNT(*) FROM StudentGroup
+UNION ALL SELECT 'ResearchDirection', COUNT(*) FROM ResearchDirection
+UNION ALL SELECT 'Professor', COUNT(*) FROM Professor
+UNION ALL SELECT 'Student', COUNT(*) FROM Student
+UNION ALL SELECT 'Professor_Direction', COUNT(*) FROM Professor_Direction;
